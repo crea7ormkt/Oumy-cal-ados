@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function validProduct(d) {
+      return d.keys().hasOnly(['n','g','c','p','o','cw','sz','b','a','d','st','im','stock','lastOrder'])
+        && d.n is string && d.n.size() > 0 && d.n.size() <= 40
+        && d.g in ['kid','adult'] && d.c in ['tenis','sapatilha']
+        && d.p is int && d.p > 0 && d.p < 1000000
+        && d.o is int && d.o >= 0 && d.o < 1000000
+        && d.cw is list && d.cw.size() > 0 && d.cw.size() <= 8
+        && d.sz is list && d.sz.size() > 0 && d.sz.size() <= 30
+        && d.b in ['', 'Lançamento'] && d.a is bool
+        && d.d is string && d.d.size() <= 300
+        && d.st is map
+        && (!('stock' in d) || (d.stock is map && d.stock.size() <= 30))
+        && (!('lastOrder' in d) || (d.lastOrder is string && d.lastOrder.size() <= 40))
+        && d.im is list && d.im.size() <= 3
+        && (d.im.size() < 1 || (d.im[0] is string && d.im[0].size() <= 260000 && d.im[0].matches('^data:image/(webp|jpeg|png);base64,.*')))
+        && (d.im.size() < 2 || (d.im[1] is string && d.im[1].size() <= 260000 && d.im[1].matches('^data:image/(webp|jpeg|png);base64,.*')))
+        && (d.im.size() < 3 || (d.im[2] is string && d.im[2].size() <= 260000 && d.im[2].matches('^data:image/(webp|jpeg|png);base64,.*')));
+    }
+
+    // Baixa de estoque feita pelo cliente ao enviar o pedido: só mexe em stock e lastOrder,
+    // nunca aumenta nenhum tamanho, nunca fica negativo e exige o pedido gravado junto.
+    function dec(o, n, k) {
+      return (!(k in o) && !(k in n)) || ((k in o) && (k in n) && n[k] is int && n[k] >= 0 && n[k] <= o[k]);
+    }
+    function baixaValida() {
+      let o = resource.data.stock;
+      let n = request.resource.data.stock;
+      return resource.data.keys().hasAll(['stock'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'lastOrder'])
+        && request.resource.data.lastOrder is string
+        && request.resource.data.lastOrder.size() > 0 && request.resource.data.lastOrder.size() <= 40
+        && !exists(/databases/$(database)/documents/pedidos/$(request.resource.data.lastOrder))
+        && existsAfter(/databases/$(database)/documents/pedidos/$(request.resource.data.lastOrder))
+        && o is map && n is map
+        && n.keys().hasOnly(o.keys()) && o.keys().hasOnly(n.keys())
+        && dec(o, n, '22') && dec(o, n, '23') && dec(o, n, '24') && dec(o, n, '25') && dec(o, n, '26') && dec(o, n, '27')
+        && dec(o, n, '28') && dec(o, n, '29') && dec(o, n, '30') && dec(o, n, '31') && dec(o, n, '32') && dec(o, n, '33')
+        && dec(o, n, '34') && dec(o, n, '35') && dec(o, n, '36') && dec(o, n, '37') && dec(o, n, '38') && dec(o, n, '39')
+        && dec(o, n, '40') && dec(o, n, '41') && dec(o, n, '42') && dec(o, n, '43') && dec(o, n, '44');
+    }
+    // Catálogo: leitura pública, escrita apenas por administradores validados no servidor.
+    match /products/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && validProduct(request.resource.data);
+      allow update: if (isAdmin() && validProduct(request.resource.data)) || baixaValida();
+      allow delete: if isAdmin();
+    }
+    // Pedidos: o cliente pode registrar (criar) um pedido validado; só administradores leem, alteram ou apagam.
+    match /pedidos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['n','it','t','st','at','baixa','faltou'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.it is list && request.resource.data.it.size() >= 1 && request.resource.data.it.size() <= 30
+        && request.resource.data.t is int && request.resource.data.t > 0 && request.resource.data.t < 10000000
+        && request.resource.data.st == 'novo' && request.resource.data.at is int
+        && (!('baixa' in request.resource.data) || request.resource.data.baixa is bool)
+        && (!('faltou' in request.resource.data) || request.resource.data.faltou is bool);
+      allow read, update, delete: if isAdmin();
+    }
+    // Lista de administradores: cada usuário só consegue ler o próprio registro; ninguém escreve pelo app.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    // Textos do site (aba Site do painel): leitura pública, escrita só do lojista.
+    match /config/site {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['intro','hero','wa','pop','band','adb','loja'])
+        && (!('loja' in request.resource.data) || (request.resource.data.loja is map && request.resource.data.loja.get('foto', '').size() <= 260000))
+        && request.resource.data.wa is string && request.resource.data.wa.size() <= 200
+        && request.resource.data.intro is map && request.resource.data.hero is map;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
