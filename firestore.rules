@@ -5,11 +5,12 @@ service cloud.firestore {
       return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function validProduct(d) {
-      return d.keys().hasOnly(['n','g','c','p','o','cw','sz','b','a','d','st','im','stock','lastOrder'])
+      return d.keys().hasOnly(['n','g','c','p','o','w','cw','sz','b','a','d','st','im','stock','lastOrder'])
         && d.n is string && d.n.size() > 0 && d.n.size() <= 40
         && d.g in ['kid','adult'] && d.c in ['tenis','sapatilha']
         && d.p is int && d.p > 0 && d.p < 1000000
         && d.o is int && d.o >= 0 && d.o < 1000000
+        && (!('w' in d) || (d.w is int && d.w > 0 && d.w < d.p))
         && d.cw is list && d.cw.size() > 0 && d.cw.size() <= 8
         && d.sz is list && d.sz.size() > 0 && d.sz.size() <= 30
         && d.b in ['', 'Lançamento'] && d.a is bool
@@ -53,13 +54,14 @@ service cloud.firestore {
     }
     // Pedidos: o cliente pode registrar (criar) um pedido validado; só administradores leem, alteram ou apagam.
     match /pedidos/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['n','it','t','st','at','baixa','faltou'])
+      allow create: if request.resource.data.keys().hasOnly(['n','it','t','st','at','baixa','faltou','m'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 60
         && request.resource.data.it is list && request.resource.data.it.size() >= 1 && request.resource.data.it.size() <= 30
         && request.resource.data.t is int && request.resource.data.t > 0 && request.resource.data.t < 10000000
         && request.resource.data.st == 'novo' && request.resource.data.at is int
         && (!('baixa' in request.resource.data) || request.resource.data.baixa is bool)
-        && (!('faltou' in request.resource.data) || request.resource.data.faltou is bool);
+        && (!('faltou' in request.resource.data) || request.resource.data.faltou is bool)
+        && (!('m' in request.resource.data) || request.resource.data.m in ['varejo', 'atacado']);
       allow read, update, delete: if isAdmin();
     }
     // Lista de administradores: cada usuário só consegue ler o próprio registro; ninguém escreve pelo app.

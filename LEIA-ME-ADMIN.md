@@ -93,3 +93,15 @@ Enquanto `js/firebase-config.js` não estiver preenchido, vale o modo A e o logi
 - **Link de produto:** no produto aberto, o botão **Compartilhar** usa o compartilhamento do celular (ou copia o link). O link `…/#p=ID` abre direto no produto.
 - **Carregamento:** enquanto o catálogo carrega aparece um esqueleto animado; se falhar, aparece "Não conseguimos carregar o catálogo" com "Tentar de novo" e WhatsApp.
 - **Cores e toque:** todos os textos passam no contraste AA e os botões têm 44 px. Detalhes em `DESIGN-SYSTEM.md`.
+
+---
+
+## Varejo e atacado
+
+**Na loja.** Acima do catálogo há a chave **Varejo | Atacado**. No atacado, os modelos com preço de atacado mostram esse preço (com o de varejo menor embaixo); os que não têm continuam com o preço de varejo. A sacola mostra o total no atacado e só deixa enviar o pedido com o **mínimo de 6 pares** (pode misturar modelos, cores e tamanhos). A mensagem do WhatsApp sai com "pedido no *atacado*" e a linha "*Compra:* Atacado". O cliente pode trocar de modo a qualquer momento, inclusive dentro da sacola.
+
+**No painel.** O cadastro do produto tem **Preço varejo** e **Preço atacado (opcional)**. Deixe o atacado vazio se o modelo não vende no atacado. Ele precisa ser menor que o de varejo. Na lista aparece "atacado R$ …", e na aba Pedidos cada pedido mostra **Atacado** ou **Varejo**.
+
+**Mínimo do atacado.** Fica em `atacadoMin` no começo do código (`index.html`, bloco CONFIG). Hoje: 6 pares.
+
+**Regras do Firestore.** Esta atualização exige colar de novo o `firestore.rules` (Firestore › Regras › Publicar): ele passou a aceitar o campo `w` (preço de atacado) nos produtos e o campo `m` (atacado) nos pedidos. Sem isso, salvar um produto com preço de atacado dá erro e o pedido de atacado não fica registrado no painel.
