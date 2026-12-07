@@ -1,5 +1,10 @@
 // Configuração pública do Firebase (a apiKey web NÃO é segredo; a proteção está nas regras do Firestore e no login).
-// Preencha com os dados do seu projeto Firebase (Configurações do projeto > Seus apps > Web). Veja LEIA-ME-ADMIN.md.
-window.OUMY_FIREBASE = { firebase: null };
-// Exemplo:
-// window.OUMY_FIREBASE = { firebase: { apiKey:"...", authDomain:"SEU-PROJETO.firebaseapp.com", projectId:"SEU-PROJETO", appId:"..." } };
+// Projeto Firebase: oumy-calcados. Veja LEIA-ME-ADMIN.md.
+window.OUMY_FIREBASE = { firebase: {
+  apiKey: "AIzaSyDtpH10dX9fQ1RyC3u55Nd4YfagtVnd89E",
+  authDomain: "oumy-calcados.firebaseapp.com",
+  projectId: "oumy-calcados",
+  storageBucket: "oumy-calcados.firebasestorage.app",
+  messagingSenderId: "844967817429",
+  appId: "1:844967817429:web:f043ea2c32e65c88b7f25c"
+} };
