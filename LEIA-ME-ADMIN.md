@@ -105,3 +105,15 @@ Enquanto `js/firebase-config.js` não estiver preenchido, vale o modo A e o logi
 **Mínimo do atacado.** Fica em `atacadoMin` no começo do código (`index.html`, bloco CONFIG). Hoje: 6 pares.
 
 **Regras do Firestore.** Esta atualização exige colar de novo o `firestore.rules` (Firestore › Regras › Publicar): ele passou a aceitar o campo `w` (preço de atacado) nos produtos e o campo `m` (atacado) nos pedidos. Sem isso, salvar um produto com preço de atacado dá erro e o pedido de atacado não fica registrado no painel.
+
+---
+
+## Categorias, tamanhos de bebê e "Repetir para todos"
+
+**Categorias novas.** No cadastro do produto, em **Categoria**, escolha **＋ Nova categoria…**, digite o nome (ex.: Bota, Sandália) e toque em **Criar categoria**. Ela aparece na loja (nos atalhos e nos filtros) assim que houver pelo menos um produto salvo nela. Para tirar uma categoria da loja, mude os produtos dela para outra categoria.
+
+**Tamanhos.** Kids agora vai do **18 ao 33** (bebê a partir do 18). Adultos continua do 34 ao 44.
+
+**Repetir para todos.** No estoque, digite a quantidade em um tamanho e toque em **Repetir para todos**: o mesmo número vai para todos os tamanhos. Para não vender um tamanho, apague o número dele.
+
+**Regras do Firestore.** Esta atualização exige colar de novo o `firestore.rules` (Firestore › Regras › Publicar).

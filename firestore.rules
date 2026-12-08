@@ -5,9 +5,11 @@ service cloud.firestore {
       return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function validProduct(d) {
-      return d.keys().hasOnly(['n','g','c','p','o','w','cw','sz','b','a','d','st','im','stock','lastOrder'])
+      return d.keys().hasOnly(['n','g','c','cn','p','o','w','cw','sz','b','a','d','st','im','stock','lastOrder'])
         && d.n is string && d.n.size() > 0 && d.n.size() <= 40
-        && d.g in ['kid','adult'] && d.c in ['tenis','sapatilha']
+        && d.g in ['kid','adult']
+        && d.c is string && d.c.matches('^[a-z0-9-]{1,24}$')
+        && (!('cn' in d) || (d.cn is string && d.cn.size() > 0 && d.cn.size() <= 24))
         && d.p is int && d.p > 0 && d.p < 1000000
         && d.o is int && d.o >= 0 && d.o < 1000000
         && (!('w' in d) || (d.w is int && d.w > 0 && d.w < d.p))
@@ -40,6 +42,7 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/pedidos/$(request.resource.data.lastOrder))
         && o is map && n is map
         && n.keys().hasOnly(o.keys()) && o.keys().hasOnly(n.keys())
+        && dec(o, n, '18') && dec(o, n, '19') && dec(o, n, '20') && dec(o, n, '21')
         && dec(o, n, '22') && dec(o, n, '23') && dec(o, n, '24') && dec(o, n, '25') && dec(o, n, '26') && dec(o, n, '27')
         && dec(o, n, '28') && dec(o, n, '29') && dec(o, n, '30') && dec(o, n, '31') && dec(o, n, '32') && dec(o, n, '33')
         && dec(o, n, '34') && dec(o, n, '35') && dec(o, n, '36') && dec(o, n, '37') && dec(o, n, '38') && dec(o, n, '39')
